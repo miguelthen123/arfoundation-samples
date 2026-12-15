@@ -204,7 +204,7 @@ EditorBuildSettings:
     path: Assets/Test.unity
     guid: 3c07e3fbf35fb4ab5b51f2957825febb
   - enabled: 1
-    path: Assets/17.11.26.unity
+    path: Assets/BodyTracking.unity
     guid: 45a114290ed984297913a6f7290503e9
   m_configObjects:
     Unity.XR.WindowsMR.Settings: {fileID: 11400000, guid: c52d3bb36b4c86f47af54ab9c7a02589,
