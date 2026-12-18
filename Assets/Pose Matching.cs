@@ -22,15 +22,23 @@ public class PoseMatching : MonoBehaviour
  
     [Header("Pose 1 Settings")]
 
-    public float handHeightTolerance = -0.20f;
+    public float handHeightTolerance = -0.03f;
  
     [Header("Pose 2 Settings")]
 
-    public float handHeadDistance = 0.30f;
+    public float handHeadDistance = 0.13f;
+ 
+    [Header("Pose 3 - Lotus Pose Settings")]
+
+    public float handKneeDistance = 0.21f;
+
+    public float footCrossDistance = 0.32f;
+
+    public float kneeOutwardDistance = 0.08f;
  
     [Header("Hold Settings")]
 
-    public float poseHoldDuration = 0.25f;
+    public float poseHoldDuration = 0.45f;
  
     private float correctPoseTimer = 0f;
 
@@ -90,16 +98,22 @@ public class PoseMatching : MonoBehaviour
 
         if (bodyManager == null ||
 
-            feedbackText == null ||
-
             poseSequenceManager == null)
+
+        {
+
+            return;
+
+        }
+ 
+        feedbackText = poseSequenceManager.GetCurrentFeedbackText();
+ 
+        if (feedbackText == null)
 
             return;
  
         int currentLevel = poseSequenceManager.CurrentLevelIndex;
  
-        // Reset detection when entering a new level
-
         if (currentLevel != lastLevelIndex)
 
         {
@@ -123,8 +137,6 @@ public class PoseMatching : MonoBehaviour
         try
 
         {
-
-            // Track shoulders and hands
 
             bool rightShoulderTracked =
 
@@ -162,7 +174,7 @@ public class PoseMatching : MonoBehaviour
  
             bool poseDetected = false;
  
-            // LEVEL 1: Raise both arms
+            // POSE 1: Raise both arms
 
             if (currentLevel == 0)
 
@@ -184,7 +196,7 @@ public class PoseMatching : MonoBehaviour
 
             }
  
-            // LEVEL 2: Put both hands beside your head
+            // POSE 2: Put both hands beside the head
 
             else if (currentLevel == 1)
 
@@ -214,21 +226,113 @@ public class PoseMatching : MonoBehaviour
 
                     Vector2.Distance(leftHand.position, head.position);
  
-                bool rightHandNearHead =
-
-                    rightHandDistance <= handHeadDistance;
- 
-                bool leftHandNearHead =
-
-                    leftHandDistance <= handHeadDistance;
- 
                 poseDetected =
 
-                    rightHandNearHead && leftHandNearHead;
+                    rightHandDistance <= handHeadDistance &&
+
+                    leftHandDistance <= handHeadDistance;
 
             }
  
-            // Feedback
+            // POSE 3: Seated lotus meditation pose
+
+            else if (currentLevel == 2)
+
+            {
+
+                bool rightHipTracked =
+
+                    TryGetJoint(joints, 8, out var rightHip);
+ 
+                bool rightKneeTracked =
+
+                    TryGetJoint(joints, 9, out var rightKnee);
+ 
+                bool rightFootTracked =
+
+                    TryGetJoint(joints, 10, out var rightFoot);
+ 
+                bool leftHipTracked =
+
+                    TryGetJoint(joints, 11, out var leftHip);
+ 
+                bool leftKneeTracked =
+
+                    TryGetJoint(joints, 12, out var leftKnee);
+ 
+                bool leftFootTracked =
+
+                    TryGetJoint(joints, 13, out var leftFoot);
+ 
+                if (!rightHipTracked ||
+
+                    !rightKneeTracked ||
+
+                    !rightFootTracked ||
+
+                    !leftHipTracked ||
+
+                    !leftKneeTracked ||
+
+                    !leftFootTracked)
+
+                {
+
+                    correctPoseTimer = 0f;
+
+                    feedbackText.text = "Show your full body!";
+
+                    return;
+
+                }
+ 
+                bool rightHandNearKnee =
+
+                    Vector2.Distance(rightHand.position, rightKnee.position)
+<= handKneeDistance;
+ 
+                bool leftHandNearKnee =
+
+                    Vector2.Distance(leftHand.position, leftKnee.position)
+<= handKneeDistance;
+ 
+                bool rightKneeOutward =
+
+                    Mathf.Abs(rightKnee.position.x - rightHip.position.x)
+> kneeOutwardDistance;
+ 
+                bool leftKneeOutward =
+
+                    Mathf.Abs(leftKnee.position.x - leftHip.position.x)
+> kneeOutwardDistance;
+ 
+                bool rightFootCrossed =
+
+                    Vector2.Distance(rightFoot.position, leftKnee.position)
+<= footCrossDistance;
+ 
+                bool leftFootCrossed =
+
+                    Vector2.Distance(leftFoot.position, rightKnee.position)
+<= footCrossDistance;
+ 
+                poseDetected =
+
+                    rightHandNearKnee &&
+
+                    leftHandNearKnee &&
+
+                    rightKneeOutward &&
+
+                    leftKneeOutward &&
+
+                    rightFootCrossed &&
+
+                    leftFootCrossed;
+
+            }
+ 
+            // FEEDBACK
 
             if (poseDetected)
 
@@ -243,7 +347,7 @@ public class PoseMatching : MonoBehaviour
                     poseCompleted = true;
 
                     feedbackText.text = "Correct! Great job! ⭐";
- 
+
                     poseSequenceManager.OnPoseMatched();
 
                 }
@@ -266,21 +370,15 @@ public class PoseMatching : MonoBehaviour
  
                 if (currentLevel == 0)
 
-                {
-
                     feedbackText.text = "Try again! Raise both arms!";
 
-                }
+                else if (currentLevel == 1)
 
-                else
+                    feedbackText.text = "Try again! Put both hands near your head!";
 
-                {
+                else if (currentLevel == 2)
 
-                    feedbackText.text =
-
-                        "Try again! Put both hands near your head!";
-
-                }
+                    feedbackText.text = "Try again! Sit cross-legged and place both hands on your knees!";
 
             }
 
@@ -292,11 +390,7 @@ public class PoseMatching : MonoBehaviour
 
             if (joints.IsCreated)
 
-            {
-
                 joints.Dispose();
-
-            }
 
         }
 

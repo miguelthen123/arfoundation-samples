@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: ca5e1e44047d546dfa6117910c120e76
+guid: 6a2b9c62c212142dd93788e3a0fe2001
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7024422136413330523
-    second: Settings Button_0
+      213: 3894390266215758277
+    second: Level Header (1)_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Settings Button_0
+      name: Level Header (1)_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 240
-        height: 65
+        width: 257
+        height: 81
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5a361bea84d348e90800000000000000
-      internalID: -7024422136413330523
+      spriteID: 5c977825057ab0630800000000000000
+      internalID: 3894390266215758277
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Settings Button_0: -7024422136413330523
+      Level Header (1)_0: 3894390266215758277
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

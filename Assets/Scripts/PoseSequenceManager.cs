@@ -18,15 +18,17 @@ public class PoseSequenceManager : MonoBehaviour
 
     public Sprite[] poseImages;
  
-    [Header("Feedback")]
+    [Header("Feedback Text for Each Level")]
 
-    public TMP_Text feedbackText;
+    public TMP_Text[] feedbackTexts;
+ 
+    [Header("Progress Text")]
 
     public TMP_Text progressText;
  
-    [Header("Next Level Button")]
+    [Header("Next Buttons for Each Level")]
 
-    public Button nextLevelButton;
+    public Button[] nextLevelButtons;
  
     private int currentLevelIndex = 0;
 
@@ -35,6 +37,26 @@ public class PoseSequenceManager : MonoBehaviour
     private bool isLevelCompleted = false;
  
     public int CurrentLevelIndex => currentLevelIndex;
+ 
+    public TMP_Text GetCurrentFeedbackText()
+
+    {
+
+        if (feedbackTexts == null ||
+
+            currentLevelIndex < 0 ||
+
+            currentLevelIndex >= feedbackTexts.Length)
+
+        {
+
+            return null;
+
+        }
+ 
+        return feedbackTexts[currentLevelIndex];
+
+    }
  
     public bool CanCheckPose
 
@@ -48,6 +70,10 @@ public class PoseSequenceManager : MonoBehaviour
 
                    !isLevelCompleted &&
 
+                   poseImages != null &&
+
+                   currentLevelIndex >= 0 &&
+
                    currentLevelIndex < poseImages.Length;
 
         }
@@ -58,15 +84,35 @@ public class PoseSequenceManager : MonoBehaviour
 
     {
 
-        if (nextLevelButton != null)
+        currentLevelIndex = PlayerPrefs.GetInt("SelectedLevel", 0);
+ 
+        HideAllNextButtons();
+ 
+        ShowCurrentLevel();
+
+    }
+ 
+    void HideAllNextButtons()
+
+    {
+
+        if (nextLevelButtons == null)
+
+            return;
+ 
+        foreach (Button button in nextLevelButtons)
 
         {
 
-            nextLevelButton.gameObject.SetActive(false);
+            if (button != null)
+
+            {
+
+                button.gameObject.SetActive(false);
+
+            }
 
         }
- 
-        ShowCurrentLevel();
 
     }
  
@@ -74,19 +120,49 @@ public class PoseSequenceManager : MonoBehaviour
 
     {
 
-        if (currentLevelIndex < poseImages.Length)
+        if (poseImages == null ||
+
+            currentLevelIndex < 0 ||
+
+            currentLevelIndex >= poseImages.Length)
+
+        {
+
+            Debug.LogError("Pose image is missing or level index is invalid!");
+
+            return;
+
+        }
+ 
+        HideAllNextButtons();
+ 
+        if (targetPoseImage != null)
 
         {
 
             targetPoseImage.sprite = poseImages[currentLevelIndex];
- 
-            feedbackText.text = "Copy the pose!";
- 
-            progressText.text =
-
-                "LEVEL " + (currentLevelIndex + 1);
 
         }
+ 
+        TMP_Text activeFeedback = GetCurrentFeedbackText();
+ 
+        if (activeFeedback != null)
+
+        {
+
+            activeFeedback.text = "Copy the pose!";
+
+        }
+ 
+        if (progressText != null)
+
+        {
+
+            progressText.text = "LEVEL " + (currentLevelIndex + 1);
+
+        }
+ 
+        Debug.Log("Current Level: " + (currentLevelIndex + 1));
 
     }
  
@@ -108,33 +184,51 @@ public class PoseSequenceManager : MonoBehaviour
 
         isTransitioning = true;
  
-        feedbackText.text = "Correct! Great job! ⭐";
+        TMP_Text activeFeedback = GetCurrentFeedbackText();
+ 
+        if (activeFeedback != null)
+
+        {
+
+            activeFeedback.text = "Correct! Great job! ⭐";
+
+        }
  
         yield return new WaitForSeconds(1.2f);
  
         isLevelCompleted = true;
  
-        if (currentLevelIndex < poseImages.Length - 1)
+        if (activeFeedback != null)
 
         {
 
-            feedbackText.text = "Level completed! 🎉";
+            activeFeedback.text = "Level completed! 🎉";
+
+        }
+ 
+        if (progressText != null)
+
+        {
 
             progressText.text =
 
                 "LEVEL " + (currentLevelIndex + 1) + " COMPLETED";
- 
-            nextLevelButton.gameObject.SetActive(true);
 
         }
+ 
+        if (nextLevelButtons != null &&
 
-        else
+            currentLevelIndex < nextLevelButtons.Length)
 
         {
 
-            feedbackText.text = "Amazing! All levels completed! 🎉";
+            if (nextLevelButtons[currentLevelIndex] != null)
 
-            progressText.text = "ALL LEVELS COMPLETED!";
+            {
+
+                nextLevelButtons[currentLevelIndex].gameObject.SetActive(true);
+
+            }
 
         }
  
@@ -157,9 +251,7 @@ public class PoseSequenceManager : MonoBehaviour
         {
 
             isLevelCompleted = false;
- 
-            nextLevelButton.gameObject.SetActive(false);
- 
+
             ShowCurrentLevel();
 
         }

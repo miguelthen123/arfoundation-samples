@@ -204,6 +204,9 @@ EditorBuildSettings:
     path: Assets/Test.unity
     guid: 3c07e3fbf35fb4ab5b51f2957825febb
   - enabled: 1
+    path: Assets/HomePage.unity
+    guid: dfc008e844d19478593f3ddbae20d160
+  - enabled: 1
     path: Assets/BodyTracking.unity
     guid: 45a114290ed984297913a6f7290503e9
   m_configObjects:
